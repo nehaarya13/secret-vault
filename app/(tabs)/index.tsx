@@ -1,98 +1,143 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+// app/(tabs)/index.tsx
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, Platform, StatusBar } from 'react-native';
+import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient'; // Install this if you haven't: npx expo install expo-linear-gradient
 
-export default function HomeScreen() {
+const CalculatorScreen = () => {
+  const [input, setInput] = useState<string>('');
+  const SECRET_PIN = '12345'; // Your secret PIN
+
+  const handlePress = (value: string) => {
+    // Navigate to the vault if secret PIN is entered
+    if (value === '=' && input === SECRET_PIN) {
+      router.push('/(tabs)/vault');
+      setInput(''); // Clear input for next time
+    } 
+    // Basic calculator logic (can be expanded)
+    else if (value === 'C') {
+      setInput('');
+    } else if (value === '<') { // New backspace button
+      setInput(input.slice(0, -1));
+    }
+    else {
+      setInput(input + value);
+    }
+  };
+
+  const getButtonType = (button: string) => {
+    if (button === 'C' || button === '<') return 'clear';
+    if (['/', '*', '-', '+', '='].includes(button)) return 'operator';
+    if (button === '0') return 'zero'; // For a wider zero button
+    return 'number';
+  };
+
+  const buttons = [
+    ['C', '<', '/', '*'],
+    ['7', '8', '9', '-'],
+    ['4', '5', '6', '+'],
+    ['1', '2', '3', '='],
+    ['0', '.'], // Zero will span 2 columns
+  ];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <LinearGradient
+      colors={['#0f2027', '#203a43', '#2c5364']} // Deep space gradient
+      style={styles.container}
+    >
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle="light-content" />
+        <View style={styles.displayContainer}>
+          <Text style={styles.displayText}>{input || '0'}</Text>
+        </View>
+        <View style={styles.buttonsContainer}>
+          {buttons.flat().map((button) => (
+            <TouchableOpacity
+              key={button}
+              style={[
+                styles.button,
+                styles[`button_${getButtonType(button)}`],
+                button === '0' && { width: '48%' }, // Special style for '0'
+              ]}
+              onPress={() => handlePress(button)}
+            >
+              <Text style={[
+                styles.buttonText,
+                styles[`buttonText_${getButtonType(button)}`],
+              ]}>
+                {button}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </SafeAreaView>
+    </LinearGradient>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  safeArea: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+  },
+  displayContainer: {
+    flex: 2,
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    padding: 20,
+    backgroundColor: 'transparent', // Transparent to show gradient
+  },
+  displayText: {
+    fontSize: 72,
+    fontWeight: '300',
+    color: '#E0E0E0',
+  },
+  buttonsContainer: {
+    flex: 3,
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-around', // Space out buttons evenly
+    padding: 10,
+  },
+  button: {
+    width: '23%', // Adjusted for spacing
+    aspectRatio: 1, // Make buttons square
+    borderRadius: 50, // More rounded buttons
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
+    margin: '1%', // Add margin for spacing
+    elevation: 5, // Android shadow
+    shadowColor: '#000', // iOS shadow
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  button_number: {
+    backgroundColor: '#3a4a58',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  button_operator: {
+    backgroundColor: '#ff9500',
+  },
+  button_clear: {
+    backgroundColor: '#a5a5a5',
+  },
+  button_zero: {
+    backgroundColor: '#3a4a58',
+ 
+  },
+  buttonText: {
+    fontSize: 32,
+    color: '#fff',
+  },
+  buttonText_clear: {
+    color: '#000',
+  },
+  buttonText_operator: {
+    color: '#fff',
   },
 });
+
+export default CalculatorScreen;
